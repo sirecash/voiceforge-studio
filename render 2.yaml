@@ -1,0 +1,34 @@
+# Free single-user deployment: Render (app) + Supabase Storage (saved data).
+services:
+  - type: web
+    name: voiceforge-studio
+    runtime: docker
+    dockerfilePath: ./Dockerfile.txt
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    # Off so a deploy never overlaps with a running generation job.
+    autoDeployTrigger: "off"
+    envVars:
+      - key: APP_PASSWORD            # 12+ characters; you type this to open the studio
+        sync: false
+      - key: GOOGLE_TTS_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: VOICEFORGE_SECRET
+        generateValue: true
+      - key: CLOUD_BACKUP
+        value: supabase
+      - key: DATABASE_DRIVER
+        value: sqlite
+      - key: STORAGE_DRIVER
+        value: local
+      - key: AUTH_PROVIDER
+        value: local
+      - key: JOB_QUEUE_MODE
+        value: inline
+      - key: FFMPEG_TIMEOUT_SCALE
+        value: "8"
